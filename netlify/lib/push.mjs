@@ -29,12 +29,15 @@ function isPushServiceEndpoint(endpoint) {
     }
 }
 
-// Função de envio configurada com as chaves VAPID do Netlify (null se faltarem)
-export function createPushSender(env = process.env) {
+// Função de envio configurada com as chaves VAPID do Netlify (null se faltarem).
+// client = biblioteca web-push (trocada por uma falsa nos testes)
+export function createPushSender(env = process.env, client = webpush) {
     const { VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT, URL } = env;
     if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) return null;
-    webpush.setVapidDetails(VAPID_SUBJECT || URL, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
-    return (subscription, payload) => webpush.sendNotification(subscription, payload, { TTL: 2 * 60 * 60 });
+    client.setVapidDetails(VAPID_SUBJECT || URL, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
+    // urgency 'high': com 'normal' (padrão) o Android/Samsung em economia de bateria
+    // segura a mensagem até a pessoa abrir o app
+    return (subscription, payload) => client.sendNotification(subscription, payload, { TTL: 2 * 60 * 60, urgency: 'high' });
 }
 
 const json = (status, data) => new Response(JSON.stringify(data), {
