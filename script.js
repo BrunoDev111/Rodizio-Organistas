@@ -369,11 +369,14 @@ document.addEventListener('DOMContentLoaded', function() {
     syncHeaderHeight();
     updateCurrentDate();
     showScheduleYear(scheduleYear);
+    setupYearSwitch();
+    followYearChange();
     updateHighlights();
     setupToggle();
 
     setInterval(() => {
         updateCurrentDate();
+        followYearChange();
         updateHighlights();
         checkScheduledNotifications();
     }, 60000);
@@ -406,6 +409,7 @@ document.addEventListener('DOMContentLoaded', function() {
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
             updateCurrentDate();
+            followYearChange();
             updateHighlights();
             checkScheduledNotifications();
         }
@@ -844,6 +848,54 @@ function showScheduleYear(year) {
     buildAllSchedules();
     const yearLabel = document.getElementById('scheduleYearLabel');
     if (yearLabel) yearLabel.textContent = scheduleYear;
+    renderYearSwitch();
+}
+
+// Seletor de ano: só em dezembro, para espiar a escala do ano seguinte.
+// A partir de 01/01 ele some e o app fica só no ano novo.
+function renderYearSwitch() {
+    const box = document.getElementById('yearSwitch');
+    if (!box) return;
+    const now = getCurrentDate();
+    if (now.getMonth() !== 11) {
+        box.hidden = true;
+        return;
+    }
+    const years = [now.getFullYear(), now.getFullYear() + 1];
+    box.hidden = false;
+    box.querySelectorAll('button').forEach((btn, i) => {
+        btn.dataset.year = years[i];
+        btn.textContent = years[i];
+        btn.classList.toggle('active', years[i] === scheduleYear);
+        btn.setAttribute('aria-pressed', String(years[i] === scheduleYear));
+    });
+}
+
+function setupYearSwitch() {
+    const box = document.getElementById('yearSwitch');
+    if (!box) return;
+    box.addEventListener('click', e => {
+        const btn = e.target.closest('button[data-year]');
+        if (!btn || Number(btn.dataset.year) === scheduleYear) return;
+        cancelTour();
+        showScheduleYear(Number(btn.dataset.year));
+        updateHighlights();
+        focusNearestDate('smooth');
+    });
+}
+
+// Virou o ano com o app aberto: passa sozinho para o ano novo (e o seletor some)
+let lastSeenYear = null;
+
+function followYearChange() {
+    const year = getCurrentDate().getFullYear();
+    if (lastSeenYear !== null && year !== lastSeenYear) {
+        showScheduleYear(year);
+        updateHighlights();
+        focusNearestDate();
+    }
+    lastSeenYear = year;
+    renderYearSwitch();
 }
 
 function testDate(day, month, year = new Date().getFullYear()) {
@@ -854,6 +906,7 @@ function testDate(day, month, year = new Date().getFullYear()) {
     const originalYear = scheduleYear;
     window.getCurrentDate = () => testDateObj;
     if (year !== scheduleYear) showScheduleYear(year);
+    renderYearSwitch();
 
     updateCurrentDate();
     updateHighlights();
@@ -865,6 +918,7 @@ function testDate(day, month, year = new Date().getFullYear()) {
     setTimeout(() => {
         window.getCurrentDate = originalGetCurrentDate;
         if (scheduleYear !== originalYear) showScheduleYear(originalYear);
+        renderYearSwitch();
         updateCurrentDate();
         updateHighlights();
         console.log('🔄 Voltando para data real');

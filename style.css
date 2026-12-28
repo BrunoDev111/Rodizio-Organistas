@@ -426,6 +426,47 @@ body.dark-mode .organist-option.selected {
     z-index: 1;
 }
 
+/* Seletor de ano (só em dezembro, para ver a escala do ano seguinte) */
+.year-switch {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 15px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.year-switch[hidden] {
+    display: none;
+}
+
+.year-switch button {
+    background: var(--bg-card);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.year-switch button.active {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    color: white;
+}
+
+body.dark-mode .year-switch button.active {
+    background: linear-gradient(135deg, #d4af37 0%, #b8941f 100%);
+    color: #0a0a0a;
+}
+
 /* Seções */
 .section {
     display: none;
