@@ -1,10 +1,10 @@
-const CACHE_NAME = 'rodizio-organistas-v5.12.0';
+const CACHE_NAME = 'rodizio-organistas-v5.12.1';
 const urlsToCache = [
   './',
   './index.html',
-  './style.css?v=5.12.0',
-  './schedule.js?v=5.12.0',
-  './script.js?v=5.12.0',
+  './style.css?v=5.12.1',
+  './schedule.js?v=5.12.1',
+  './script.js?v=5.12.1',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
